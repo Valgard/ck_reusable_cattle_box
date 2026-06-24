@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Reusable Cattle Box — environment variables (TEMPLATE)
+#
+# Copy this file to `.envrc` (gitignored). Machine-level shared values
+# (UNITY_BIN, SDK_PATH, CK_GAME_VERSION default, MODIO_DEPS_MAP, LOC_TABLE, the
+# ilspycmd PATH entry) are inherited from the parent core_keeper/.envrc —
+# define them once there (copy core_keeper/.envrc.example → core_keeper/.envrc),
+# not here.
+#
+#   cp .envrc.example .envrc
+#   direnv allow                     # then `cd` triggers the chain
+#   # or, without direnv:  source .envrc && ../utils/build.sh
+#
+# Under direnv, source_up_if_exists pulls the parent in on `cd`; a manual
+# `source .envrc` uses the `source ../.envrc` fallback.
+
+# --- Inherit shared values from the parent core_keeper/.envrc ---------------
+if command -v source_up_if_exists >/dev/null 2>&1; then
+    source_up_if_exists          # direnv: walk up to core_keeper/.envrc
+elif [ -f ../.envrc ]; then
+    source ../.envrc             # manual `source .envrc` fallback
+fi
+
+# --- Mod identity (project-inherent — leave as-is) --------------------------
+
+# PascalCase name — drives SDK symlink paths and the build entry point.
+export MOD_NAME="ReusableCattleBox"
+
+# kebab-case id, written as `name_id` in the fake mod.io state.json.
+export MOD_NAME_ID="reusable-cattle-box"
+
+# One-line summary, written into state.json by utils/install-macos.sh.
+export MOD_SUMMARY="Makes the Cattle Transport Box reusable: releasing a boxed animal returns the empty box to your inventory."
+
+# Fake mod.io ID — must be DISTINCT per mod. 9999998 = faster-talents,
+# 9999997 = item-checklist, 9999996 = caveling-divining-rod,
+# 9999995 = simple-crafting-pool-extender, 9999994 = faster-pet-talents,
+# 9999999 = disable-durability.
+export FAKE_MOD_ID="9999993"
+
+# ModBuilder output staging dir (build.sh → install-macos.sh copies onward).
+export MOD_INSTALL_PATH="$HOME/Library/Caches/reusable-cattle-box-build/"
+
+# Repo root, read by the shared CLIPublishHelper to locate CHANGELOG.md.
+export MOD_REPO_ROOT="$PWD"
+
+export CK_GAME_VERSION="1.2.1.4"

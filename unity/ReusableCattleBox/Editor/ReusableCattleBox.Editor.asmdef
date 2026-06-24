@@ -1,0 +1,22 @@
+{
+    "name": "ReusableCattleBox.Editor",
+    "rootNamespace": "ReusableCattleBox.Editor",
+    "references": [
+        "ReusableCattleBox",
+        "ModSDK.Editor",
+        "PugMod.SDK"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "modio.UnityPlugin.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
