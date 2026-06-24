@@ -5,9 +5,9 @@ namespace ReusableCattleBox
 {
     /// <summary>
     /// Bootstrap. Harmony patch classes are auto-discovered by the loader, so
-    /// Init does no manual PatchAll. BurstDisabler is intentionally NOT called
-    /// yet — PlaceItem lives in the managed PlaceObjectSlot class, so the spike
-    /// (Step 4) checks whether the postfix binds without it.
+    /// Init does no manual PatchAll. No BurstDisabler is needed — the patch
+    /// target PlaceObjectSlot.PlaceItem is a managed method, so the postfix
+    /// binds directly.
     /// </summary>
     public class ReusableCattleBoxMod : IMod
     {

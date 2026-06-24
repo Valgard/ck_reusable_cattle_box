@@ -41,4 +41,4 @@ visible once you have reviewed it.
 ## License
 
 Personal-use, non-commercial — Pugstorm Core Keeper EULA. Built against the
-official `CoreKeeperModSDK`. Source on GitHub; contributions welcome.
+official `CoreKeeperModSDK`. Not affiliated with or endorsed by Pugstorm.

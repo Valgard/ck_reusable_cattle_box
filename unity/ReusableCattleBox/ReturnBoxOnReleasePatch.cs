@@ -25,6 +25,11 @@ namespace ReusableCattleBox
     [HarmonyPatch]
     public static class ReturnBoxOnReleasePatch
     {
+        // A timer started THIS tick reads ~0s elapsed; any earlier tick is at
+        // least one tick (~16 ms at 60 Hz). This threshold sits far below one
+        // tick, so it matches only a placement committed in this very call.
+        private const float StartedThisTickThreshold = 0.0001f;
+
         [HarmonyPatch(typeof(PlaceObjectSlot), "PlaceItem",
             new[] { typeof(EquipmentUpdateAspect), typeof(EquipmentUpdateSharedData), typeof(LookupEquipmentUpdateData) },
             new[] { ArgumentType.Ref, ArgumentType.Normal, ArgumentType.Normal })]
@@ -54,7 +59,7 @@ namespace ReusableCattleBox
             var placement = equipmentUpdateAspect.placementCD.ValueRO;
             if (!placement.timeSincePlaced.isRunning
                 || placement.timeSincePlaced.GetElapsedSeconds(
-                       equipmentUpdateSharedData.currentTick, equipmentUpdateSharedData.tickRate) >= 0.0001f)
+                       equipmentUpdateSharedData.currentTick, equipmentUpdateSharedData.tickRate) >= StartedThisTickThreshold)
             {
                 return;
             }

@@ -6,7 +6,7 @@ without strict adherence — entries describe what shipped per release, not
 every commit. The topmost `## [x.y.z]` entry is the version `upload.sh`
 publishes.
 
-## [Unreleased]
+## [1.0.0]
 
-- Initial implementation: Cattle Transport Box is returned to inventory when a
-  boxed animal is released.
+- Initial release: the Cattle Transport Box is returned to your inventory when
+  you release a boxed animal, making it effectively reusable.

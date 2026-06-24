@@ -39,12 +39,12 @@ The publish reads `MOD_REPO_ROOT` (set in `.envrc`) to locate `CHANGELOG.md`.
 
 ## Architecture
 
-Two runtime classes in the `ReusableCattleBox` namespace will be added in Tasks 2–3. The scaffold currently contains only the `.asmdef`, ModBuilderSettings `.asset`, and editor helpers.
+Two runtime classes in the `ReusableCattleBox` namespace:
 
-- **`ReusableCattleBoxMod` (`IMod`)** — bootstrap class (Task 2). Responsible for any `BurstDisabler` calls needed before the patch binds.
-- **`ReusableCattleBoxPatch` (`[HarmonyPatch]`)** — patches `PlaceObjectSlot.PlaceItem` (Task 3). The deposit logic intercepts the moment a boxed animal is placed into the world and gives the player back an empty Cattle Transport Box.
+- **`ReusableCattleBoxMod` (`IMod`)** — bootstrap. No `BurstDisabler` is needed: the patch target `PlaceObjectSlot.PlaceItem` is a managed method, so the postfix binds directly.
+- **`ReturnBoxOnReleasePatch` (`[HarmonyPatch]`)** — a postfix on `PlaceObjectSlot.PlaceItem`. On a *committed* cattle release it adds one `ObjectID.CattleCage` to the player's `InventoryChangeBuffer`; the vanilla consume is left untouched.
 
-Patch target: **`PlaceObjectSlot.PlaceItem`** — this is the method called when the player releases a caged animal from a Cattle Transport Box into the world. The box is consumed at this point; the patch hooks in after placement to return the item.
+Patch target: **`PlaceObjectSlot.PlaceItem`** — called when the player releases a caged animal into the world (the cattle travels as an `ObjectType.Creature` item; placing it spawns the animal and consumes the item). The postfix gives the empty box back. Key details: the first parameter is `in EquipmentUpdateAspect`, so the patch needs `argumentVariations [Ref, Normal, Normal]`; the postfix fires on the host's predicted **and** server passes, but both adds reconcile to one net item via the server-authoritative inventory buffer; the refund is gated on `timeSincePlaced` being (re)started this tick, which is only true once a placement actually commits (so the various pre-commit early-returns in `PlaceItem` do not trigger spurious refunds).
 
 **Shared editor helpers** (`../utils/CLIBuildHelper.cs`, `CLIPublishHelper.cs`, `LocalizationGenerator.cs`, namespace `CoreKeeperModUtils`) — symlinked into `unity/ReusableCattleBox/Editor/` by `utils/link.sh`. They compile into the editor-only `ReusableCattleBox.Editor` asmdef. Mod identity comes from `MOD_NAME` in `.envrc`.
 
