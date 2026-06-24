@@ -41,10 +41,20 @@ namespace ReusableCattleBox
                 return;
             }
 
-            // PlaceItem early-returns at the top when placement is not allowed
-            // (invalid tile, etc.). Gating on canPlaceObject filters those
-            // attempt-only calls so we do not refund without an actual release.
-            if (!equipmentUpdateAspect.placementCD.ValueRO.canPlaceObject)
+            // PlaceItem has several early-returns BEFORE it commits a placement
+            // (canPlaceObject, CanPlaceItem collision check, and the "same tile
+            // within 1s" cooldown guard). A postfix fires after all of them, so
+            // gating on any single one leaks spurious refunds. Instead, key off
+            // the one signal reached only on a committed placement: PlaceItem
+            // calls timeSincePlaced.Start(currentTick) just past those guards
+            // (for non-critter placeables, which includes cattle). So "the timer
+            // was (re)started THIS tick" == "a placement committed this call".
+            // The cooldown guard returns before that Start, leaving an older,
+            // non-zero elapsed — which this check rejects.
+            var placement = equipmentUpdateAspect.placementCD.ValueRO;
+            if (!placement.timeSincePlaced.isRunning
+                || placement.timeSincePlaced.GetElapsedSeconds(
+                       equipmentUpdateSharedData.currentTick, equipmentUpdateSharedData.tickRate) >= 0.0001f)
             {
                 return;
             }
@@ -54,6 +64,10 @@ namespace ReusableCattleBox
                 equipmentUpdateLookupData.inventoryUpdateBuffer[equipmentUpdateSharedData.inventoryUpdateBufferEntity];
             buffer.Add(new InventoryChangeBuffer
             {
+                // index 0 = start the free-slot search at slot 0; CreateObject
+                // walks from there and falls back to dropping at `position` if
+                // the inventory is full. (The brief's tentative -1 was not a
+                // valid free-slot sentinel here; 0 is, verified in-game.)
                 inventoryChangeData = Create.CreateItem(
                     equipmentUpdateAspect.entity, 0, ObjectID.CattleCage, 1, position, 0),
                 playerEntity = equipmentUpdateAspect.entity
