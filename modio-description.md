@@ -1,14 +1,25 @@
 # Reusable Cattle Box
 
-The Cattle Transport Box is normally a single-use item — once you release a
-boxed animal, the box is gone. This mod changes that: releasing a boxed
-animal returns the empty Cattle Transport Box to your inventory, so you can
-capture and move farm animals as many times as you like.
+Tired of crafting a brand-new **Cattle Transport Box** every single time you
+want to move a farm animal? This mod turns the box into a reusable tool.
 
-Each Cattle Transport Box can now be used indefinitely. Capture a Moolin,
-move it across your base, release it — and the box comes back to your hand,
-ready to go again.
+In vanilla Core Keeper the Cattle Transport Box is single-use: the moment you
+release a boxed animal back into the world, the box is consumed and gone.
+With **Reusable Cattle Box**, releasing the animal hands the empty box straight
+back to your inventory — so a single box lasts forever.
 
-**Multiplayer:** install the mod on both the client and the server.
+## What it does
 
-Built with the official Pugstorm Core Keeper Mod SDK.
+- Releasing a boxed farm animal returns the empty **Cattle Transport Box** to your inventory.
+- Craft one box, reuse it indefinitely — capture, carry, release, repeat.
+- Works with every farm animal: Moolin, Bambuck, Roly Poly and the rest.
+- Purely additive — catching and releasing behave exactly like vanilla otherwise, and you still get exactly one box back per animal you release.
+
+## Multiplayer
+
+Install the mod on **both the client and the server**.
+
+---
+
+*Built with the official Pugstorm Core Keeper Mod SDK. Personal-use,
+non-commercial. Not affiliated with or endorsed by Pugstorm.*
