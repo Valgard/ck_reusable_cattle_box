@@ -22,4 +22,5 @@ Install the mod on **both the client and the server**.
 ---
 
 *Built with the official Pugstorm Core Keeper Mod SDK. Personal-use,
-non-commercial. Not affiliated with or endorsed by Pugstorm.*
+non-commercial (Core Keeper EULA). Not affiliated with or endorsed by
+Pugstorm.*
