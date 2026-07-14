@@ -19,6 +19,18 @@ back to your inventory — so a single box lasts forever.
 
 Install the mod on **both the client and the server**.
 
+## Settings
+
+Toggle the mod on or off in-game under **Options → Mod Settings** — switch the
+reusable box off to return to vanilla single-use without uninstalling.
+
+## Requirements
+
+- **Mod Settings Menu** (required) — hosts the in-game settings screen
+- **CoreLib** (required) — a dependency of Mod Settings Menu
+
+mod.io will prompt you to install both when you subscribe.
+
 ---
 
 *Built with the official Pugstorm Core Keeper Mod SDK. Personal-use,
