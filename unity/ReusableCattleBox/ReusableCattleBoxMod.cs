@@ -1,3 +1,4 @@
+using ModSettingsMenu.Settings;
 using PugMod;
 using UnityEngine;
 
@@ -12,7 +13,16 @@ namespace ReusableCattleBox
     public class ReusableCattleBoxMod : IMod
     {
         public void EarlyInit() { }
-        public void Init() { Debug.Log("[ReusableCattleBox] Init"); }
+
+        public void Init()
+        {
+            ModSettings.Section(this)
+                .Toggle(out var en, "enabled", true)
+                .Build();
+            ModConfig.Instance.Bind(en);
+            Debug.Log($"[ReusableCattleBox] Init - enabled={ModConfig.Instance.enabled}");
+        }
+
         public void ModObjectLoaded(Object obj) { }
         public void Shutdown() { }
         public void Update() { }

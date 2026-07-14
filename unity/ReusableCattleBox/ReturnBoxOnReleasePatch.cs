@@ -39,6 +39,8 @@ namespace ReusableCattleBox
             EquipmentUpdateSharedData equipmentUpdateSharedData,
             LookupEquipmentUpdateData equipmentUpdateLookupData)
         {
+            if (!ModConfig.Instance.enabled) return;
+
             // Only act when the placed item is a boxed cattle.
             Entity equipmentPrefab = equipmentUpdateAspect.equippedObjectCD.ValueRO.equipmentPrefab;
             if (!equipmentUpdateLookupData.cattleLookup.HasComponent(equipmentPrefab))

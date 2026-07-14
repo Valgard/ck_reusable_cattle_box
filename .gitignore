@@ -39,3 +39,9 @@ unity/ReusableCattleBox/Editor/CLIPublishHelper.cs
 unity/ReusableCattleBox/Editor/CLIPublishHelper.cs.meta
 unity/ReusableCattleBox/Editor/LocalizationGenerator.cs
 unity/ReusableCattleBox/Editor/LocalizationGenerator.cs.meta
+
+# Generated localization output (regenerated from localization/localization.yaml
+# at build by utils/LocalizationGenerator.cs). Only the parent Localization.meta
+# the Editor generates is committed, not the Generated/ payload.
+unity/ReusableCattleBox/Localization/Generated/
+unity/ReusableCattleBox/Localization/Generated.meta

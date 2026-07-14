@@ -1,0 +1,9 @@
+ReusableCattleBox-Config:
+  _hint:
+    hint: "Section hint under the Reusable Cattle Box heading."
+    en: "Return the empty cattle box when you release a boxed animal, instead of consuming it."
+    de: "Gibt die leere Viehbox beim Freilassen zurück, statt sie zu verbrauchen."
+  enabled:
+    hint: "Master on/off toggle label."
+    en: "Enabled"
+    de: "Aktiviert"
