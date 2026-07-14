@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Core Keeper mod that makes the Cattle Transport Box reusable: when you release a boxed animal (via `PlaceObjectSlot.PlaceItem`), the empty box is returned to your inventory instead of being consumed. Built against Pugstorm's official `CoreKeeperModSDK`. Single-target, personal-use, non-commercial (Pugstorm EULA).
+A Core Keeper mod that makes the Cattle Transport Box reusable: when you release a boxed animal (via `PlaceObjectSlot.PlaceItem`), the empty box is returned to your inventory instead of being consumed. A single in-game **Enabled** toggle (Options → Mod Settings) switches the behaviour on/off live. Built against Pugstorm's official `CoreKeeperModSDK`, and depends on **Mod Settings Menu** and **CoreLib** (both required — declared in the ModBuilderSettings `.asset`'s `dependencies:` block). Single-target, personal-use, non-commercial (Pugstorm EULA).
 
 ## Build and deploy
 
@@ -39,10 +39,11 @@ The publish reads `MOD_REPO_ROOT` (set in `.envrc`) to locate `CHANGELOG.md`.
 
 ## Architecture
 
-Two runtime classes in the `ReusableCattleBox` namespace:
+Three runtime classes in the `ReusableCattleBox` namespace:
 
-- **`ReusableCattleBoxMod` (`IMod`)** — bootstrap. No `BurstDisabler` is needed: the patch target `PlaceObjectSlot.PlaceItem` is a managed method, so the postfix binds directly.
-- **`ReturnBoxOnReleasePatch` (`[HarmonyPatch]`)** — a postfix on `PlaceObjectSlot.PlaceItem`. On a *committed* cattle release it adds one `ObjectID.CattleCage` to the player's `InventoryChangeBuffer`; the vanilla consume is left untouched.
+- **`ReusableCattleBoxMod` (`IMod`)** — bootstrap. `Init` declares one Mod Settings Menu section with a single `enabled` toggle (default `true`) via `ModSettings.Section(this).Toggle(out …, "enabled", true).Build()`, then binds the returned handle into `ModConfig`. No `BurstDisabler` is needed: the patch target `PlaceObjectSlot.PlaceItem` is a managed method, so the postfix binds directly.
+- **`ReturnBoxOnReleasePatch` (`[HarmonyPatch]`)** — a postfix on `PlaceObjectSlot.PlaceItem`. When `ModConfig.Instance.enabled` is true, on a *committed* cattle release it adds one `ObjectID.CattleCage` to the player's `InventoryChangeBuffer`; the vanilla consume is left untouched. With the toggle off it returns early, restoring vanilla single-use live.
+- **`ModConfig`** — a thin singleton adapter holding the live `SettingHandle<bool>` from the Mod Settings Menu framework. `enabled` reads that handle, falling back to the hardcoded `true` default only in the brief pre-`Bind` window at load. The framework persists the value via CoreLib, so the mod's own code touches no file API (the RoslynCSharp sandbox blocks `System.IO`).
 
 Patch target: **`PlaceObjectSlot.PlaceItem`** — called when the player releases a caged animal into the world (the cattle travels as an `ObjectType.Creature` item; placing it spawns the animal and consumes the item). The postfix gives the empty box back. Key details: the first parameter is `in EquipmentUpdateAspect`, so the patch needs `argumentVariations [Ref, Normal, Normal]`; the postfix fires on the host's predicted **and** server passes, but both adds reconcile to one net item via the server-authoritative inventory buffer; the refund is gated on `timeSincePlaced` being (re)started this tick, which is only true once a placement actually commits (so the various pre-commit early-returns in `PlaceItem` do not trigger spurious refunds).
 

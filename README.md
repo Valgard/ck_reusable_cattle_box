@@ -6,37 +6,20 @@ A small Core Keeper mod that makes the Cattle Transport Box reusable. When you r
 
 The Cattle Transport Box is normally a single-use item: placing a caged animal destroys the box. With this mod installed, releasing a boxed animal returns the empty Cattle Transport Box to your inventory, so you can capture and release farm animals as many times as you like.
 
+## Settings
+
+Toggle the mod on or off in-game under **Options → Mod Settings** — switch the
+reusable box off to return to vanilla single-use without uninstalling. Applies
+live, no restart.
+
 ## Requirements
 
 - Core Keeper (Steam, PC build)
-- Pugstorm `CoreKeeperModSDK` toolchain to build (developer-side only)
+- **Mod Settings Menu** (required) — hosts the in-game settings screen
+- **CoreLib** (required) — a dependency of Mod Settings Menu
 - For multiplayer: install on both client and server.
 
-## Build (developer)
-
-```bash
-source .envrc           # exports UNITY_BIN, SDK_PATH, MOD_INSTALL_PATH, MOD_NAME, …
-../utils/build.sh      # Unity batchmode build; on Darwin auto-runs install-macos.sh
-```
-
-Unity Editor must be closed during the build. See `CLAUDE.md` for full details.
-
-## Publishing
-
-Publish a new version to mod.io:
-
-1. Bump the topmost `## [x.y.z]` entry in `CHANGELOG.md`.
-2. One-time only: open the Pugstorm Mod SDK window in Unity and log in via
-   the "Log in" tab.
-3. Close the Unity Editor, then run:
-
-   ```bash
-   source .envrc
-   ../utils/upload.sh            # or: ../utils/upload.sh --dry-run
-   ```
-
-A newly created mod.io profile is hidden — open its profile page and set it
-visible once you have reviewed it.
+mod.io will prompt you to install both dependencies when you subscribe.
 
 ## License
 
