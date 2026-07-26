@@ -16,15 +16,15 @@ namespace ReusableCattleBox
 
         public void Init()
         {
-            ModSettings.Section(this)
-                .Toggle(out var en, "enabled", true)
-                .Build();
+            ModSettings.Section(this).Toggle(out var en, "enabled", true).Build();
             ModConfig.Instance.Bind(en);
             Debug.Log($"[ReusableCattleBox] Init - enabled={ModConfig.Instance.enabled}");
         }
 
         public void ModObjectLoaded(Object obj) { }
+
         public void Shutdown() { }
+
         public void Update() { }
     }
 }

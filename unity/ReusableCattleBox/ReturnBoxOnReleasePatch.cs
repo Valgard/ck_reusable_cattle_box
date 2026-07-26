@@ -30,16 +30,21 @@ namespace ReusableCattleBox
         // tick, so it matches only a placement committed in this very call.
         private const float StartedThisTickThreshold = 0.0001f;
 
-        [HarmonyPatch(typeof(PlaceObjectSlot), "PlaceItem",
+        [HarmonyPatch(
+            typeof(PlaceObjectSlot),
+            "PlaceItem",
             new[] { typeof(EquipmentUpdateAspect), typeof(EquipmentUpdateSharedData), typeof(LookupEquipmentUpdateData) },
-            new[] { ArgumentType.Ref, ArgumentType.Normal, ArgumentType.Normal })]
+            new[] { ArgumentType.Ref, ArgumentType.Normal, ArgumentType.Normal }
+        )]
         [HarmonyPostfix]
         public static void AfterPlaceItem(
             in EquipmentUpdateAspect equipmentUpdateAspect,
             EquipmentUpdateSharedData equipmentUpdateSharedData,
-            LookupEquipmentUpdateData equipmentUpdateLookupData)
+            LookupEquipmentUpdateData equipmentUpdateLookupData
+        )
         {
-            if (!ModConfig.Instance.enabled) return;
+            if (!ModConfig.Instance.enabled)
+                return;
 
             // Only act when the placed item is a boxed cattle.
             Entity equipmentPrefab = equipmentUpdateAspect.equippedObjectCD.ValueRO.equipmentPrefab;
@@ -59,26 +64,30 @@ namespace ReusableCattleBox
             // The cooldown guard returns before that Start, leaving an older,
             // non-zero elapsed — which this check rejects.
             var placement = equipmentUpdateAspect.placementCD.ValueRO;
-            if (!placement.timeSincePlaced.isRunning
-                || placement.timeSincePlaced.GetElapsedSeconds(
-                       equipmentUpdateSharedData.currentTick, equipmentUpdateSharedData.tickRate) >= StartedThisTickThreshold)
+            if (
+                !placement.timeSincePlaced.isRunning
+                || placement.timeSincePlaced.GetElapsedSeconds(equipmentUpdateSharedData.currentTick, equipmentUpdateSharedData.tickRate)
+                    >= StartedThisTickThreshold
+            )
             {
                 return;
             }
 
             float3 position = equipmentUpdateLookupData.localTransformLookup[equipmentUpdateAspect.entity].Position;
-            DynamicBuffer<InventoryChangeBuffer> buffer =
-                equipmentUpdateLookupData.inventoryUpdateBuffer[equipmentUpdateSharedData.inventoryUpdateBufferEntity];
-            buffer.Add(new InventoryChangeBuffer
-            {
-                // index 0 = start the free-slot search at slot 0; CreateObject
-                // walks from there and falls back to dropping at `position` if
-                // the inventory is full. (The brief's tentative -1 was not a
-                // valid free-slot sentinel here; 0 is, verified in-game.)
-                inventoryChangeData = Create.CreateItem(
-                    equipmentUpdateAspect.entity, 0, ObjectID.CattleCage, 1, position, 0),
-                playerEntity = equipmentUpdateAspect.entity
-            });
+            DynamicBuffer<InventoryChangeBuffer> buffer = equipmentUpdateLookupData.inventoryUpdateBuffer[
+                equipmentUpdateSharedData.inventoryUpdateBufferEntity
+            ];
+            buffer.Add(
+                new InventoryChangeBuffer
+                {
+                    // index 0 = start the free-slot search at slot 0; CreateObject
+                    // walks from there and falls back to dropping at `position` if
+                    // the inventory is full. (The brief's tentative -1 was not a
+                    // valid free-slot sentinel here; 0 is, verified in-game.)
+                    inventoryChangeData = Create.CreateItem(equipmentUpdateAspect.entity, 0, ObjectID.CattleCage, 1, position, 0),
+                    playerEntity = equipmentUpdateAspect.entity,
+                }
+            );
         }
     }
 }
