@@ -3,6 +3,7 @@ using Inventory;
 using PlayerEquipment;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace ReusableCattleBox
 {
@@ -13,10 +14,22 @@ namespace ReusableCattleBox
     /// this postfix additively gives the box back — the original consume is left
     /// untouched.
     ///
-    /// The target PlaceObjectSlot.PlaceItem is a managed method (binds without
-    /// BurstDisabler). Its first parameter is `in EquipmentUpdateAspect`
-    /// (by-ref), so the patch needs argumentVariations [Ref, Normal, Normal] to
-    /// resolve — without it the loader reports "Undefined target method".
+    /// The target PlaceObjectSlot.PlaceItem is reached only from the Burst-
+    /// compiled job of EquipmentUpdateSystem, so this postfix binds but does not
+    /// fire unless ReusableCattleBoxMod.Init un-Bursts that system first — the
+    /// reasoning is on those calls.
+    ///
+    /// Two things the [HarmonyPatch] attribute below needs, both easy to lose in
+    /// a refactor. PlaceItem's first parameter is `in EquipmentUpdateAspect`
+    /// (by-ref), so it takes argumentVariations [Ref, Normal, Normal] to resolve
+    /// — without them the loader reports "Undefined target method". And the
+    /// typeof(PlaceObjectSlot) is doing real work: BucketSlot and PaintToolSlot
+    /// each declare their own private static PlaceItem with a byte-identical
+    /// signature, so name and parameters alone do not identify a method. Note
+    /// that dropping the type does not report an ambiguity — AccessTools returns
+    /// null for a null declaringType and Harmony raises the very same "Undefined
+    /// target method" as a missing argumentVariations, so the two mistakes are
+    /// easy to confuse from the log alone.
     ///
     /// The inventory add goes through the same InventoryChangeBuffer the vanilla
     /// consume uses, so the host's predicted + server passes reconcile to a
@@ -88,6 +101,22 @@ namespace ReusableCattleBox
                     playerEntity = equipmentUpdateAspect.entity,
                 }
             );
+
+            // The one line that turns this mod's failure mode from invisible into obvious. 1.1.0
+            // was inert for five weeks precisely because a refund that never happens looks exactly
+            // like a release that was not a cattle release; the only way to tell them apart was to
+            // watch the inventory. Cheap to leave in: releasing a boxed animal is a rare, deliberate
+            // action, not a per-frame one.
+            //
+            // Do NOT read the line count as a refund count. A server logs exactly one per release,
+            // and that is the authoritative add. A client logs several, because NetCode re-predicts
+            // the tick from the last confirmed snapshot and this gate ("timer started THIS tick")
+            // is true on every replay of it — so the count follows latency, not behaviour. Measured
+            // 2026-08-22: host 2 per release, and 2 per release again on a client attached to a
+            // dedicated server that logged 1 — which also shows the count is not "predicted plus
+            // server pass", since that client had no local ServerWorld at all. One box is correct
+            // however many lines appear.
+            Debug.Log($"[ReusableCattleBox] Refunded one CattleCage at ({position.x:F0}, {position.z:F0}).");
         }
     }
 }
