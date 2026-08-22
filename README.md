@@ -8,7 +8,7 @@ The Cattle Transport Box is normally a single-use item: placing a caged animal d
 
 ## Settings
 
-Toggle the mod on or off in-game under **Options → Mod Settings** — switch the
+Toggle the mod on or off in-game under **Options → Mod settings** — switch the
 reusable box off to return to vanilla single-use without uninstalling. Applies
 live, no restart.
 

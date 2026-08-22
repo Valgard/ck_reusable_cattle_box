@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Core Keeper mod that makes the Cattle Transport Box reusable: when you release a boxed animal (via `PlaceObjectSlot.PlaceItem`), the empty box is returned to your inventory instead of being consumed. A single in-game **Enabled** toggle (Options → Mod Settings) switches the behaviour on/off live. Built against Pugstorm's official `CoreKeeperModSDK`, and depends on **Mod Settings Menu** and **CoreLib** (both required — declared in the ModBuilderSettings `.asset`'s `dependencies:` block). Single-target, personal-use, non-commercial (Pugstorm EULA).
+A Core Keeper mod that makes the Cattle Transport Box reusable: when you release a boxed animal (via `PlaceObjectSlot.PlaceItem`), the empty box is returned to your inventory instead of being consumed. A single in-game **Enabled** toggle (Options → Mod settings) switches the behaviour on/off live. Built against Pugstorm's official `CoreKeeperModSDK`, and depends on **Mod Settings Menu** and **CoreLib** (both required — declared in the ModBuilderSettings `.asset`'s `dependencies:` block). Single-target, personal-use, non-commercial (Pugstorm EULA).
 
 ## Build and deploy
 

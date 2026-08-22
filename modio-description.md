@@ -21,7 +21,7 @@ Install the mod on **both the client and the server**.
 
 ## Settings
 
-Toggle the mod on or off in-game under **Options → Mod Settings** — switch the
+Toggle the mod on or off in-game under **Options → Mod settings** — switch the
 reusable box off to return to vanilla single-use without uninstalling.
 
 ## Requirements

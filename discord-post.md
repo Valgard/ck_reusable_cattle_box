@@ -10,7 +10,7 @@ every farm animal — Moolin, Bambuck, Roly Poly and the rest.
 
 ## Settings
 
-**Options → Mod Settings** has an on/off switch, so single-use boxes can come
+**Options → Mod settings** has an on/off switch, so single-use boxes can come
 back without uninstalling anything.
 
 ## Requirements
