@@ -12,15 +12,6 @@ In vanilla Core Keeper the Cattle Transport Box is single-use: the moment you re
 
 Toggle the mod on or off in-game under Options → Mod settings — switch the reusable box off to return to vanilla single-use without uninstalling. The change applies immediately, no restart needed.
 
-[h2]Requirements[/h2]
-
-[list]
-[*] Mod Settings Menu (required) — hosts the in-game settings screen
-[*] CoreLib (required) — a dependency of Mod Settings Menu
-[/list]
-
-Steam does not prompt for required items the way mod.io does — subscribe to Mod Settings Menu and CoreLib as well, or the mod will not load.
-
 [hr][/hr]
 
 Built with the official Pugstorm Core Keeper Mod SDK. Personal-use, non-commercial (Core Keeper EULA). Not affiliated with or endorsed by Pugstorm.
