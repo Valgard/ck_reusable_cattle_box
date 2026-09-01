@@ -10,10 +10,12 @@ back to your inventory — so a single box lasts forever.
 
 ## What it does
 
-- Releasing a boxed farm animal returns the empty **Cattle Transport Box** to your inventory.
+- Releasing a boxed farm animal returns the empty **Cattle Transport Box** to
+  your inventory.
 - Craft one box, reuse it indefinitely — capture, carry, release, repeat.
 - Works with every farm animal: Moolin, Bambuck, Roly Poly and the rest.
-- Purely additive — catching and releasing behave exactly like vanilla otherwise, and you still get exactly one box back per animal you release.
+- Purely additive — catching and releasing behave exactly like vanilla
+  otherwise, and you still get exactly one box back per animal you release.
 
 ## Multiplayer
 

@@ -1,10 +1,15 @@
 # Reusable Cattle Box
 
-A small Core Keeper mod that makes the Cattle Transport Box reusable. When you release a boxed animal, the empty box is returned to your inventory instead of being consumed. Built on the official Pugstorm `CoreKeeperModSDK`.
+A small Core Keeper mod that makes the Cattle Transport Box reusable. When you
+release a boxed animal, the empty box is returned to your inventory instead of
+being consumed. Built on the official Pugstorm `CoreKeeperModSDK`.
 
 ## What it does
 
-The Cattle Transport Box is normally a single-use item: placing a caged animal destroys the box. With this mod installed, releasing a boxed animal returns the empty Cattle Transport Box to your inventory, so you can capture and release farm animals as many times as you like.
+The Cattle Transport Box is normally a single-use item: placing a caged animal
+destroys the box. With this mod installed, releasing a boxed animal returns the
+empty Cattle Transport Box to your inventory, so you can capture and release
+farm animals as many times as you like.
 
 ## Settings
 
