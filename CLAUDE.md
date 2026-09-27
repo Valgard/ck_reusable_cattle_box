@@ -126,12 +126,12 @@ various pre-commit early-returns in `PlaceItem` do not trigger spurious refunds)
 
 ### Why `Init` calls `DisableBurstForSystemAndJobs`
 
-> Every line number in this section is the **client** decompile of `Pug.Other` from **CK 1.2.1.5-8be0**. The server decompile numbers the same code differently (the `UpdateEquipment` call site is `:415212` there), and a game update shifts both. Each number is paired with a symbol name on purpose: when one stops matching, `command grep` the symbol rather than assuming the claim rotted.
+> Every line number in this section is the **client** decompile of `Pug.Other` from **CK 1.3.0.2-182b**. The server decompile numbers the same code differently (the `UpdateEquipment` call site is `:433198` there), and a game update shifts both. Each number is paired with a symbol name on purpose: when one stops matching, `command grep` the symbol rather than assuming the claim rotted.
 
-`PlaceObjectSlot.PlaceItem` (declared `:311319`) is `private static` and has exactly one
-call site, `:311315`, inside `PlaceObjectSlot.UpdateEquipment` (declared `:311293`) —
-which itself has exactly one call site, `:419899`, inside the nested `UpdateJob` of
-`EquipmentUpdateSystem` (job declared `:419770`, system `:419765`). Both carry
+`PlaceObjectSlot.PlaceItem` (declared `:321986`) is `private static` and has exactly one
+call site, `:321982`, inside `PlaceObjectSlot.UpdateEquipment` (declared `:321960`) —
+which itself has exactly one call site, `:437886`, inside the nested `UpdateJob` of
+`EquipmentUpdateSystem` (job declared `:437757`, system `:437752`). Both carry
 `[BurstCompile]`, so the job runs native code the Harmony patch was never woven into:
 the postfix **binds** and never **fires**. `[HarmonyPatch]` reports nothing wrong, and
 the loader log looks perfect.
@@ -147,9 +147,9 @@ window.
 | during the `OnUpdate` call — `OnUpdate` itself, or anything it calls synchronously | plain `DisableBurstForSystem` |
 | only later, out of a job `OnUpdate` scheduled | `DisableBurstForSystemAndJobs` |
 
-`EquipmentUpdateSystem.OnUpdate` (declared `:420556`) only schedules its job: the
-assignment `state.Dependency = __ScheduleViaJobChunkExtension_0(…)` is at `:420561`, and
-that helper resolves to `.Schedule(ref job, query, dependency)` at `:420660` —
+`EquipmentUpdateSystem.OnUpdate` (declared `:438556`) only schedules its job: the
+assignment `state.Dependency = __ScheduleViaJobChunkExtension_0(…)` is at `:438561`, and
+that helper resolves to `.Schedule(ref job, query, dependency)` at `:438664` —
 `Schedule`, not `.Run()`. The job body therefore executes after the window has closed
 and Burst is back on. This mod patches into that body, so it is the second case.
 
@@ -163,8 +163,8 @@ un-Bursts the `OnUpdate` shell, and that is enough when the target *is* that she
 and is not one. `disable-durability`, `faster-talents` and `faster-pet-talents` are all
 correct with the plain call, yet all three of their systems schedule exactly like this
 one does — the `state.Dependency = …Schedule(…)` assignments sit at
-`ChangeDurabilitySystem:417819`, `AddSkillValueSystem:184811` and
-`PetHandlerSystem:140287` (whose `OnUpdate` does it five times over). What puts them in
+`ChangeDurabilitySystem:435801`, `AddSkillValueSystem:190198` and
+`PetHandlerSystem:144878` (whose `OnUpdate` does it five times over). What puts them in
 the first case is that they patch `OnUpdate` itself. The `Schedule` line explains *why*
 the second case fails; it does not identify it.
 

@@ -18,26 +18,26 @@ namespace ReusableCattleBox
 
         public void Init()
         {
-            // Line numbers below are the CLIENT decompile of Pug.Other from CK 1.2.1.5-8be0. The
-            // server decompile numbers the same code differently (that call site is :415212 there),
+            // Line numbers below are the CLIENT decompile of Pug.Other from CK 1.3.0.2-182b. The
+            // server decompile numbers the same code differently (that call site is :433198 there),
             // and a game update shifts both — so when a number stops matching, grep the symbol name
             // beside it rather than assuming the claim rotted.
             //
-            // ReturnBoxOnReleasePatch targets PlaceObjectSlot.PlaceItem, declared at :311319. It is
-            // private static with exactly one call site, :311315, inside PlaceObjectSlot
-            // .UpdateEquipment (declared :311293) — and that method in turn has exactly one call
-            // site, :419899, inside the nested UpdateJob of EquipmentUpdateSystem (job declared
-            // :419770, system :419765). Both carry [BurstCompile], so the job executes native code
+            // ReturnBoxOnReleasePatch targets PlaceObjectSlot.PlaceItem, declared at :321986. It is
+            // private static with exactly one call site, :321982, inside PlaceObjectSlot
+            // .UpdateEquipment (declared :321960) — and that method in turn has exactly one call
+            // site, :437886, inside the nested UpdateJob of EquipmentUpdateSystem (job declared
+            // :437757, system :437752). Both carry [BurstCompile], so the job executes native code
             // in which the IL patch does not exist: the postfix binds cleanly and never runs.
             // Un-Bursting is what makes it live.
             //
             // It must be the AndJobs variant, and the reason is mechanical rather than a matter of
             // thoroughness. The bypass is a *window*: DisableBurstForSystemPatch brackets
             // WorldUnmanagedImpl.UpdateSystem and flips BurstCompiler.Options.EnableBurstCompilation
-            // off for the duration of this system's update. But OnUpdate (declared :420556) only
+            // off for the duration of this system's update. But OnUpdate (declared :438556) only
             // *schedules* the job: `state.Dependency = __ScheduleViaJobChunkExtension_0(…)` at
-            // :420561, and that helper resolves to `.Schedule(ref job, query, dependency)` at
-            // :420660 — Schedule, not .Run(). So the job body executes after the window has closed
+            // :438561, and that helper resolves to `.Schedule(ref job, query, dependency)` at
+            // :438664 — Schedule, not .Run(). So the job body executes after the window has closed
             // and Burst is back on. For an unmanaged ISystem like this one the plain
             // DisableBurstForSystem adds no Harmony patch whatsoever (it still registers the type
             // and flips the SystemBaseRegistry flag, which is what un-Bursts the OnUpdate shell —
