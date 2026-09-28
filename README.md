@@ -19,7 +19,7 @@ live, no restart.
 
 ## Requirements
 
-- Core Keeper (Steam, PC build)
+- Core Keeper 1.3 (Steam, PC build; verified on 1.3.0.2)
 - **Mod Settings Menu** (required) — hosts the in-game settings screen
 - **CoreLib** (required) — a dependency of Mod Settings Menu
 - For multiplayer: install on both client and server.

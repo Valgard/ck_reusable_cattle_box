@@ -94,7 +94,7 @@ namespace ReusableCattleBox
 
             // Report the count, do NOT judge it — no unhealthy state is observable here, and an
             // earlier revision of this line shipped a warning that said so anyway. Measured on a
-            // 1.2.1.5 client: "0/6". Init runs while six leftover authoring-conversion worlds are
+            // 1.2.1.5 client and again on 1.3.0.2: "0/6". Init runs while six leftover authoring-conversion worlds are
             // alive and ECSManager has not yet built ServerWorld/ClientWorld0; it does that after
             // every mod's Init and arms them itself, by which point this mod's type is registered.
             // So armed == 0 means "client ordering, the loader will arm it", armed >= 1 means

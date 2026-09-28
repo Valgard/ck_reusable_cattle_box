@@ -41,16 +41,16 @@ because the alternative cost five weeks:
 | `[ReusableCattleBox] Init - enabled=…, burst bypass armed by this pass in N/M live world(s)` | Which ordering this run took — **not** a pass/fail. See below. |
 | `[ReusableCattleBox] Refunded one CattleCage at (x, z).` | The refund actually ran. This is the only end-to-end proof; the `Init` line is not. **The count is not a refund count** — see below. |
 
-**`0/6` is the healthy client reading**, measured on a 1.2.1.5 client. `Init` runs while
-six leftover authoring-conversion worlds are still alive and before `ECSManager` builds
-`ServerWorld`/`ClientWorld0` — it does that after every mod's `Init` (`ECSManager:
-converting authoring data for the server world`, then `… adding worlds to the update
-loop`) and arms them itself, by which point this mod's type is registered. `N ≥ 1` is
-the dedicated-server ordering, where this pass is the one doing the work. Both are fine,
-and no unhealthy state is observable at `Init` at all — which is why this line
-deliberately does not warn. An earlier revision did warn on `M > 0 && N = 0`, on the
-untested assumption that live worlds meant *gameplay* worlds; it fired on a perfectly
-working client and would have told every subscriber the mod was dead.
+**`0/6` is the healthy client reading**, measured on a 1.2.1.5 client and again on
+1.3.0.2. `Init` runs while six leftover authoring-conversion worlds are still alive and
+before `ECSManager` builds `ServerWorld`/`ClientWorld0` — it does that after every mod's
+`Init` (`ECSManager: converting authoring data for the server world`, then `… adding
+worlds to the update loop`) and arms them itself, by which point this mod's type is
+registered. `N ≥ 1` is the dedicated-server ordering, where this pass is the one doing
+the work. Both are fine, and no unhealthy state is observable at `Init` at all — which
+is why this line deliberately does not warn. An earlier revision did warn on `M > 0 && N
+= 0`, on the untested assumption that live worlds meant *gameplay* worlds; it fired on a
+perfectly working client and would have told every subscriber the mod was dead.
 
 **The refund line count is not a refund count.** A server logs exactly one per release —
 that is the authoritative add. A client logs several, because NetCode re-predicts the
