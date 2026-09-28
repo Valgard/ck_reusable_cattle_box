@@ -5,6 +5,16 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), witho
 what shipped per release, not every commit. The topmost `## [x.y.z]` entry is
 the current published version.
 
+## [1.2.0]
+
+Works with Core Keeper 1.3. Nothing about how the mod behaves has changed:
+releasing a boxed animal still hands the empty box back.
+
+### Changed
+
+- **Built and verified for Core Keeper 1.3.** This release is listed for 1.3
+  only, as is Mod Settings Menu, which it requires.
+
 ## [1.1.1]
 
 ### Fixed
