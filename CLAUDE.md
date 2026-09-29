@@ -236,4 +236,6 @@ See the parent `CLAUDE.md` (one level up) and
 
 1. `source .envrc` — confirm UNITY_BIN, SDK_PATH, MOD_INSTALL_PATH still resolve.
 2. Check `git log --oneline | head -5` and `git status`.
-3. If the fake-ID install is missing (e.g. after opening Mods menu), re-run `../utils/build.sh`.
+3. If the in-game Mods screen has been opened since the last build, re-run
+   `../utils/build.sh` — even when the fake-ID files are still there, because the visit
+   removes `9999993` from `subscribedMods` in `state.json`.
