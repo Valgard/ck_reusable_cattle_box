@@ -46,11 +46,13 @@ because the alternative cost five weeks:
 before `ECSManager` builds `ServerWorld`/`ClientWorld0` — it does that after every mod's
 `Init` (`ECSManager: converting authoring data for the server world`, then `… adding
 worlds to the update loop`) and arms them itself, by which point this mod's type is
-registered. `N ≥ 1` is the dedicated-server ordering, where this pass is the one doing
-the work. Both are fine, and no unhealthy state is observable at `Init` at all — which
-is why this line deliberately does not warn. An earlier revision did warn on `M > 0 && N
-= 0`, on the untested assumption that live worlds meant *gameplay* worlds; it fired on a
-perfectly working client and would have told every subscriber the mod was dead.
+registered. `N ≥ 1` means a world carrying the system already existed at `Init` — on a
+1.2 dedicated server this pass was then the one doing the work, on 1.3.0.5 the game
+re-arms that world itself afterwards; the count cannot tell which. Both are fine, and no
+unhealthy state is observable at `Init` at all — which is why this line deliberately
+does not warn. An earlier revision did warn on `M > 0 && N = 0`, on the untested
+assumption that live worlds meant *gameplay* worlds; it fired on a perfectly working
+client and would have told every subscriber the mod was dead.
 
 **The refund line count is not a refund count.** A server logs exactly one per release —
 that is the authoritative add. A client logs several, because NetCode re-predicts the
@@ -171,16 +173,27 @@ the second case fails; it does not identify it.
 The `foreach (var world in World.All) BurstDisabler.AddWorld(world)` pass right after is
 the dedicated-server half. `AddWorld` is what turns the registered *type* into the
 `SystemHandle` the window's prefix actually tests, its sole caller is
-`ECSManager.StartEcs`, and that snapshots the registry at that moment — but a dedicated
-server runs `IMod.Init()` *after* `StartEcs`, so there the snapshot is empty. Skipping
-the pass yields a mod that works in singleplayer and silently does nothing in
-multiplayer, which `requiredOn: 3` makes a real case here.
+`ECSManager.StartEcs`, and that snapshots the registry at that moment — but through 1.2
+a dedicated server ran `IMod.Init()` *after* `StartEcs`, so there the snapshot was
+empty. Skipping the pass yielded a mod that worked in singleplayer and silently did
+nothing on a dedicated server, which `requiredOn: 3` makes a real case here.
 
 That is measured, not inferred. On a dedicated server (2026-08-22, CK 1.2.1.5) the
 `Init` line reported `armed by this pass in 1/12 live world(s)` — one world carried the
 system and **this pass** is what registered its handle, because `StartEcs` had already
-taken its snapshot before any mod's `Init`. Drop the loop and that reads `0/12` and the
-refund never happens. The same build on the client reports `0/6`.
+taken its snapshot before any mod's `Init`. Without the loop the refund never happened
+there. The same build on the client reports `0/6`.
+
+**On 1.3.0.5 that ordering is gone, and the same number no longer proves it.** A freshly
+started 1.3.0.5 dedicated server (log of 2026-10-08, one start) read `armed by this pass
+in 1/12 live world(s)` too, but with the new ordering: `Init` runs after the ServerWorld
+exists and before the authoring-data conversion whose completion callback arms the
+worlds, and since 1.3 that callback calls `BurstDisabler.ResetWorlds()` right before its
+own `AddWorld` loop. So this pass still arms one world and is then wiped and redone by
+the game. The counter only shows that a world carrying the system existed at `Init`, not
+who armed it. The pass stays regardless: the SDK promises no ordering, and the mod is
+still tagged for 1.2. Mechanism and citations: the parent repo's
+`docs/ck/harmony-and-ecs.md`, "The dedicated-server trap".
 
 Two constraints on that pass, both from `AddWorld`'s own body: it iterates
 `SystemTypesToDisableBurstFor`, so it **must** come after the
@@ -192,7 +205,7 @@ initialised that early, so it throws `NullReferenceException`.
 A one-shot loop is enough, and that is not luck: `BurstDisabler.ResetWorlds()` — reached
 from `UnloadWorldsInternal` — clears only the *handle* set, never the type registry, so
 every later world load re-registers itself through `StartEcs`. The loop only has to
-cover the first world, which is exactly the one `StartEcs` missed.
+cover the first world, which is exactly the one `StartEcs` missed through 1.2.
 
 **The loader's `BurstDisabler: Patched OnUpdate on … for job burst disabling` line is
 not evidence.** It is emitted where the dependency postfix is applied, i.e. by the

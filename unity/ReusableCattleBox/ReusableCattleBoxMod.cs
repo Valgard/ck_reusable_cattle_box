@@ -58,12 +58,18 @@ namespace ReusableCattleBox
 
             // ...and that registration only reaches worlds BurstDisabler.AddWorld has already seen.
             // Its sole caller is ECSManager.StartEcs, which snapshots whatever is registered at that
-            // moment, and a dedicated server runs IMod.Init() *after* StartEcs — so without this pass
-            // the snapshot is empty there, the job stays Bursted, and the refund silently never
-            // happens in multiplayer while working fine in singleplayer. requiredOn: 3 makes that a
-            // real case for this mod. No-op on the client, where Init() runs first; the registry is a
-            // set. EarlyInit is not an alternative: DisableBurstForSystemInternal — which both
-            // variants funnel into — calls TypeManager.IsSystemType as its very first statement, and
+            // moment, and through 1.2 a dedicated server ran IMod.Init() *after* StartEcs — so without
+            // this pass the snapshot was empty there, the job stayed Bursted, and the refund silently
+            // never happened on a dedicated server while working fine in singleplayer. requiredOn: 3
+            // makes that a real case for this mod. A fresh 1.3.0.5 server (one start, 2026-10-08) ran
+            // Init() before the conversion callback that arms the worlds, and since 1.3 that callback
+            // calls ResetWorlds() before its own AddWorld loop, so there this pass is wiped and the
+            // worlds are re-armed by the game. It stays because the SDK promises no ordering and the
+            // mod is still tagged for 1.2. Harmless on the client, but not because the registry is a
+            // set: AddWorld only inserts a handle for a world that contains the system, and at Init()
+            // time World.All holds leftover conversion worlds, not the ones StartEcs later arms.
+            // EarlyInit is not an alternative: DisableBurstForSystemInternal — which both variants
+            // funnel into — calls TypeManager.IsSystemType as its very first statement, and
             // TypeManager is not initialised that early, so it throws NullReferenceException.
             //
             // Do not read the loader's "BurstDisabler: Patched OnUpdate on EquipmentUpdateSystem for
@@ -97,9 +103,10 @@ namespace ReusableCattleBox
             // 1.2.1.5 client and again on 1.3.0.2: "0/6". Init runs while six leftover authoring-conversion worlds are
             // alive and ECSManager has not yet built ServerWorld/ClientWorld0; it does that after
             // every mod's Init and arms them itself, by which point this mod's type is registered.
-            // So armed == 0 means "client ordering, the loader will arm it", armed >= 1 means
-            // "dedicated-server ordering, this pass was the one that did it" — both healthy, and
-            // the count is the only place the dedicated-server half ever becomes visible.
+            // So armed == 0 means "client ordering, the loader will arm it", armed >= 1 means "a world
+            // carrying the system already existed at Init()" — both healthy. The count cannot tell who
+            // armed that world: on a 1.2.1.5 dedicated server (1/12) this pass was the only thing that
+            // did; on a 1.3.0.5 one (also 1/12) the game's own ResetWorlds + AddWorld overwrites it.
             // The proof that the whole chain works is not here; it is the refund line in
             // ReturnBoxOnReleasePatch.
             Debug.Log($"[ReusableCattleBox] Init - enabled={ModConfig.Instance.enabled}, burst bypass armed by this pass in {armed}/{worlds} live world(s)");
