@@ -45,3 +45,7 @@ unity/ReusableCattleBox/Editor/LocalizationGenerator.cs.meta
 # the Editor generates is committed, not the Generated/ payload.
 unity/ReusableCattleBox/Localization/Generated/
 unity/ReusableCattleBox/Localization/Generated.meta
+
+# Superpowers process artifacts: plans, scratch and the subagent workspace
+docs/superpowers/
+/.superpowers/
