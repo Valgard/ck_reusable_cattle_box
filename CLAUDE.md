@@ -227,8 +227,10 @@ dependency postfix just calls `state.Dependency.Complete()` again, which is idem
 
 ## macOS / CrossOver — critical operational rules
 
-See the parent `CLAUDE.md` (one level up) and
-`docs/research/macos-crossover-wine-workaround.md` for the full picture. Key points:
+See the parent `CLAUDE.md` (one level up), its `docs/macos-crossover-loader.md` and
+`docs/ck/platforms.md` for the full picture. `docs/research/macos-crossover-wine-workaround.md`
+is the 2026-05 investigation; several of its conclusions did not hold up, and a note at
+its top says which. Key points:
 
 - The fake-ID dev install (`FAKE_MOD_ID=9999993`) populates three locations via
   `install-macos.sh`. Do **not** open the in-game Mods menu while the fake-ID install is

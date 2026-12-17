@@ -1,5 +1,33 @@
 # macOS / CrossOver Wine Workaround — running locally built mods
 
+> **Corrected 2026-12-17 — several conclusions below did not hold up**, on the build
+> they were drawn from either (the 1.2.1.5 loader reads the same as 1.3.1.3's here).
+> The current account is the parent repo's `docs/ck/platforms.md`, § What Wine breaks,
+> and how it looks.
+>
+> - **mod.io installs are not immune.** The loader writes every source-bearing mod —
+>   mod.io, side-loaded or Steam Workshop — to `ModLoader/<ModName>/` before compiling
+>   it, and the extraction directories of mod.io mods sit there beside the others. The
+>   fake-ID install below does not avoid the failing delete; `corekeeper-patch` Patch 1
+>   does, by removing it from `PugMod.Loader`. The fake ID remains how a local build
+>   reaches the client's mod.io loader at all.
+> - **The delete never runs on a missing target.** It is guarded by `Directory.Exists`,
+>   so it can only fail on a directory a previous launch left behind.
+> - **A throw ends the whole load pass**, not one mod's load: the mod it hits and every
+>   later one stay unloaded, and the earlier ones are left half-loaded. The CoreLib
+>   section below observed exactly that.
+> - **The "Kompilierung fehlgeschlagen" dialog is not this failure.** An exception from
+>   the delete leaves the loader without recording `CompileFailed`; the dialog in the
+>   Symptom section had some other cause.
+> - **The sandbox is default-allow** with explicit deny lists, not default-deny, and a
+>   mod.io install resets a manifest's `skipSafetyChecks` unless its listing carries the
+>   `Script (Elevated Access)` tag (parent repo: `docs/ck/sandbox.md`).
+> - **`StreamingAssets/Mods/` takes the same extraction path** as every other route,
+>   neither more nor less exposed to the delete.
+> - **Parking CoreLib in `disabledMods`** is no option for mods that depend on it.
+>
+> The three install locations, the ZIP layout and the `state.json` stub are unaffected.
+
 ## Symptom
 
 Locally built Pugstorm SDK mods that ship `Scripts/*.cs` source files (the default
