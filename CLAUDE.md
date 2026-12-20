@@ -79,7 +79,7 @@ instead.
 ## Publishing to mod.io
 
 `../utils/upload.sh` publishes this mod. It runs the shared Editor class
-`CoreKeeperModUtils.CLIPublishHelper.Publish` via Unity batchmode.
+`CoreKeeperModUtils.CLIPublishHelper.PublishVerified` via Unity batchmode.
 The publish reads `MOD_REPO_ROOT` (set in `.envrc`) to locate `CHANGELOG.md`.
 
 - `Editor/ReusableCattleBox.Editor.asmdef` references the mod.io plugin DLL
